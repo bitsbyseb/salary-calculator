@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="description" content="Control de Turnos: registra días completos y medios días en un calendario simple." />
+  <title>Control de Turnos</title>
+  <script>
+    (function () {
+      try {
+        var guardado = localStorage.getItem('control_turnos_tema');
+        var prefiereOscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var tema = guardado === 'dark' || guardado === 'light' ? guardado : (prefiereOscuro ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', tema);
+
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', tema === 'dark' ? '#0f172a' : '#ffffff');
+      } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-top">
+        <span class="brand">Control de Turnos</span>
+        <div class="header-actions">
+          <button class="icon-btn" id="themeBtn" type="button" aria-label="Activar modo oscuro" aria-pressed="false" title="Activar modo oscuro">
+            <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="M4.93 4.93l1.41 1.41"></path>
+              <path d="M17.66 17.66l1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="M6.34 17.66l-1.41 1.41"></path>
+              <path d="M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </button>
+          <button class="icon-btn" id="settingsBtn" type="button" aria-label="Abrir configuración">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="month-nav">
+        <button class="nav-btn" id="prevMonth" type="button" aria-label="Mes anterior">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"></path>
+          </svg>
+        </button>
+        <h1 class="month-title" id="monthTitle" aria-live="polite">—</h1>
+        <button class="nav-btn" id="nextMonth" type="button" aria-label="Mes siguiente">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18l6-6-6-6"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="calendar-card" aria-label="Calendario mensual">
+        <div class="weekdays" aria-hidden="true">
+          <span class="weekday">Lun</span>
+          <span class="weekday">Mar</span>
+          <span class="weekday">Mié</span>
+          <span class="weekday">Jue</span>
+          <span class="weekday">Vie</span>
+          <span class="weekday">Sáb</span>
+          <span class="weekday">Dom</span>
+        </div>
+        <div class="calendar-grid" id="calendar" role="group" aria-label="Días del mes"></div>
+      </section>
+
+      <div class="legend" aria-label="Leyenda de colores">
+        <span class="legend-item">
+          <span class="swatch swatch-full" aria-hidden="true"></span>
+          Día Completo
+        </span>
+        <span class="legend-item">
+          <span class="swatch swatch-half" aria-hidden="true"></span>
+          Medio Día
+        </span>
+      </div>
+
+      <section class="resumen" aria-label="Resumen quincenal del mes visible">
+        <article class="resumen-card">
+          <h2 class="resumen-title">1ª Quincena</h2>
+          <p class="resumen-range">1 al 15</p>
+          <p class="resumen-dias"><strong id="diasQ1">0</strong> días trabajados</p>
+          <p class="resumen-money" id="montoQ1">$ 0</p>
+        </article>
+        <article class="resumen-card">
+          <h2 class="resumen-title">2ª Quincena</h2>
+          <p class="resumen-range">16 al fin de mes</p>
+          <p class="resumen-dias"><strong id="diasQ2">0</strong> días trabajados</p>
+          <p class="resumen-money" id="montoQ2">$ 0</p>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <section class="sheet" id="daySheet" role="dialog" aria-modal="true" aria-labelledby="daySheetTitle" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <p class="sheet-eyebrow">Marcar el día</p>
+    <h2 class="sheet-title" id="daySheetTitle" tabindex="-1">—</h2>
+
+    <div class="sheet-actions">
+      <button class="sheet-option option-full" id="optFull" type="button" aria-pressed="false">
+        <span class="option-dot" aria-hidden="true"></span>
+        <span class="option-label">Día Completo</span>
+        <span class="option-value">1</span>
+      </button>
+      <button class="sheet-option option-half" id="optHalf" type="button" aria-pressed="false">
+        <span class="option-dot" aria-hidden="true"></span>
+        <span class="option-label">Medio Día</span>
+        <span class="option-value">0.5</span>
+      </button>
+      <button class="sheet-option option-clear" id="optClear" type="button" aria-pressed="false">
+        <span class="option-dot" aria-hidden="true"></span>
+        <span class="option-label">Borrar / Libre</span>
+        <span class="option-value">—</span>
+      </button>
+    </div>
+
+    <button class="sheet-cancel" id="dayCancel" type="button">Cancelar</button>
+  </section>
+
+  <div class="modal" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+    <div class="modal-card">
+      <p class="sheet-eyebrow">Ajustes</p>
+      <h2 class="modal-title" id="settingsTitle" tabindex="-1">Configuración</h2>
+      <p class="modal-text">Define la tarifa diaria en pesos colombianos. Un día completo vale la tarifa y un medio día, la mitad.</p>
+
+      <form class="settings-form" id="settingsForm" novalidate>
+        <label class="settings-label" for="tarifaInput">Tarifa diaria (COP)</label>
+        <div class="input-row">
+          <span class="input-prefix" aria-hidden="true">$</span>
+          <input id="tarifaInput" name="tarifa" type="number" inputmode="decimal" min="0" step="500" placeholder="50000" autocomplete="off" />
+        </div>
+        <p class="field-error" id="tarifaError" role="alert" hidden>Introduce un número válido mayor o igual a 0.</p>
+        <button class="btn-primary" type="submit">Guardar tarifa</button>
+      </form>
+
+      <div class="backup">
+        <h3 class="backup-title">Copia de seguridad</h3>
+
+        <button class="backup-btn" id="exportBtn" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <path d="M7 11l5 5 5-5"></path>
+            <path d="M5 21h14"></path>
+          </svg>
+          Descargar respaldo (.json)
+        </button>
+
+        <button class="backup-btn" id="importBtn" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21V9"></path>
+            <path d="M7 13l5-5 5 5"></path>
+            <path d="M5 3h14"></path>
+          </svg>
+          Restaurar respaldo (.json)
+        </button>
+
+        <input id="importInput" type="file" accept=".json" hidden />
+
+        <p class="backup-status" id="backupStatus" role="status" hidden></p>
+      </div>
+
+      <button class="sheet-cancel" id="settingsCancel" type="button">Cancelar</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
