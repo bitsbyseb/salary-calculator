@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#10b981" />
   <meta name="description" content="Control de Turnos: registra días completos y medios días en un calendario simple." />
   <title>Control de Turnos</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <script>
     (function () {
       try {
@@ -13,9 +15,6 @@
         var prefiereOscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         var tema = guardado === 'dark' || guardado === 'light' ? guardado : (prefiereOscuro ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', tema);
-
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', tema === 'dark' ? '#0f172a' : '#ffffff');
       } catch (error) {
         document.documentElement.setAttribute('data-theme', 'light');
       }
@@ -72,13 +71,13 @@
     <main>
       <section class="calendar-card" aria-label="Calendario mensual">
         <div class="weekdays" aria-hidden="true">
+          <span class="weekday">Dom</span>
           <span class="weekday">Lun</span>
           <span class="weekday">Mar</span>
           <span class="weekday">Mié</span>
           <span class="weekday">Jue</span>
           <span class="weekday">Vie</span>
           <span class="weekday">Sáb</span>
-          <span class="weekday">Dom</span>
         </div>
         <div class="calendar-grid" id="calendar" role="group" aria-label="Días del mes"></div>
       </section>

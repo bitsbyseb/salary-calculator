@@ -114,9 +114,6 @@
     el.themeBtn.setAttribute('aria-label', etiqueta);
     el.themeBtn.setAttribute('title', etiqueta);
 
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', oscuro ? '#0f172a' : '#ffffff');
-
     if (guardar) {
       try {
         localStorage.setItem(THEME_KEY, oscuro ? 'dark' : 'light');
@@ -281,12 +278,12 @@
     el.monthTitle.textContent = `${nombreMes(vistaMes)} ${vistaAnio}`;
 
     const primerDia = new Date(vistaAnio, vistaMes, 1);
-    const desplazamiento = (primerDia.getDay() + 6) % 7; // lunes = 0
+    const primerDiaSemana = primerDia.getDay(); // domingo = 0, sábado = 6
     const diasDelMes = new Date(vistaAnio, vistaMes + 1, 0).getDate();
 
     const fragmento = document.createDocumentFragment();
 
-    for (let i = 0; i < desplazamiento; i += 1) {
+    for (let i = 0; i < primerDiaSemana; i += 1) {
       const hueco = document.createElement('div');
       hueco.className = 'day day--empty';
       hueco.setAttribute('aria-hidden', 'true');
@@ -514,4 +511,10 @@
 
   iniciarTema();
   render();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
 })();
